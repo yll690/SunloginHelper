@@ -1,6 +1,7 @@
 param(
     [string]$Version = "1.0.0",
-    [switch]$SelfContained
+    [switch]$SelfContained,
+    [string]$InstallerSuffix = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -22,6 +23,7 @@ if ($LASTEXITCODE -ne 0) {
 if ($SelfContained) {
     Write-Host "Publishing WPF app (self-contained single file)..."
     dotnet publish $project -c Release -r win-x64 --self-contained true `
+        -p:Version=$Version `
         -p:PublishSingleFile=true `
         -p:IncludeNativeLibrariesForSelfExtract=true `
         -p:EnableCompressionInSingleFile=true `
@@ -31,6 +33,7 @@ if ($SelfContained) {
 } else {
     Write-Host "Publishing WPF app (framework-dependent single file)..."
     dotnet publish $project -c Release -r win-x64 --self-contained false `
+        -p:Version=$Version `
         -p:PublishSingleFile=true `
         -p:DebugType=None `
         -p:DebugSymbols=false `
@@ -55,7 +58,7 @@ if (-not $iscc) {
 
 $iss = Join-Path $root "Installer\SunloginHelper.iss"
 Write-Host "Building installer with Inno Setup..."
-& $iscc $iss "/DAppVersion=$Version" "/DPublishDir=$publishDir" "/DOutputDir=$outputDir"
+& $iscc $iss "/DAppVersion=$Version" "/DAppNameSuffix=$InstallerSuffix" "/DPublishDir=$publishDir" "/DOutputDir=$outputDir"
 if ($LASTEXITCODE -ne 0) {
     throw "ISCC.exe failed with exit code $LASTEXITCODE"
 }

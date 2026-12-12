@@ -2,6 +2,10 @@
   #define AppVersion "1.0.0"
 #endif
 
+#ifndef AppNameSuffix
+  #define AppNameSuffix ""
+#endif
+
 #ifndef PublishDir
   #define PublishDir "..\publish"
 #endif
@@ -21,7 +25,7 @@ AppVerName={#MyAppName} {#AppVersion}
 DefaultDirName={autopf}\SunloginHelper
 DefaultGroupName={#MyAppName}
 OutputDir={#OutputDir}
-OutputBaseFilename=SunloginHelper-{#AppVersion}-setup
+OutputBaseFilename=SunloginHelper-{#AppVersion}-setup{#AppNameSuffix}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

@@ -21,22 +21,45 @@
 
 ## 构建与发布
 
+### 自动发布到 GitHub Release
+
+推送形如 `v1.0.0` 的 tag 即可自动触发 `.github/workflows/release.yml`，生成 Release 并附带三类资产：
+
+- `SunloginHelper-<版本>-source.zip`：源码压缩包
+- `SunloginHelper-<版本>-setup.exe`：非自包含安装包（需目标电脑已安装 .NET 8 Desktop Runtime，约 2 MB）
+- `SunloginHelper-<版本>-setup-selfcontained.exe`：自包含安装包（不依赖运行时，约 63 MB）
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+也可在 Actions 页面手动运行 `Release` 工作流并填写 tag；tag 不存在时会自动创建。工作流使用内置的 `GITHUB_TOKEN`，无需额外配置密钥。
+
+### 本地构建
+
 本机已安装 Inno Setup 6 和 .NET 8 SDK 时，直接运行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0
 ```
 
-默认执行依赖 .NET 8 桌面运行时的单文件发布（约 2 MB 安装包），并调用 `ISCC.exe` 生成：
+生成依赖 .NET 8 桌面运行时的非自包含安装包：
 
 ```
 setup\SunloginHelper-1.0.0-setup.exe
 ```
 
-目标电脑需已安装 `.NET 8 Desktop Runtime`。如需不依赖运行时、生成约 63 MB 的自包含版，可加 `-SelfContained`：
+如需不依赖运行时的自包含版，加 `-SelfContained`；`-InstallerSuffix` 可避免与上面同名：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0 -SelfContained
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0 -SelfContained -InstallerSuffix "-selfcontained"
+```
+
+生成：
+
+```
+setup\SunloginHelper-1.0.0-setup-selfcontained.exe
 ```
 
 ## 数据与配置
