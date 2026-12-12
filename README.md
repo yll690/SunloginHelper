@@ -62,6 +62,8 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0 -SelfContain
 setup\SunloginHelper-1.0.0-setup-selfcontained.exe
 ```
 
+中文安装界面所需的 `ChineseSimplified.isl` 已放在 `Installer\Languages\`，不依赖本机或 GitHub Runner 的 Inno Setup 是否自带该语言包。
+
 ## 数据与配置
 
 - 设备数据：`%APPDATA%\SunloginHelper\devices.json`

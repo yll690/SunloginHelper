@@ -35,7 +35,7 @@ Uninstallable=yes
 DisableProgramGroupPage=yes
 
 [Languages]
-Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+Name: "chinesesimplified"; MessagesFile: "Languages\ChineseSimplified.isl"
 
 [Tasks]
 Name: "autostart"; Description: "开机时自动启动向日葵远程辅助"; GroupDescription: "启动选项:"; Flags: unchecked
