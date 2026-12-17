@@ -31,7 +31,8 @@ internal sealed class SunWindowController
     {
         if (_cachedHandle != IntPtr.Zero &&
             NativeMethods.IsWindowAlive(_cachedHandle) &&
-            NativeMethods.IsVisible(_cachedHandle))
+            NativeMethods.IsVisible(_cachedHandle) &&
+            IsMainWindowTitle(NativeMethods.GetWindowText(_cachedHandle)))
         {
             var pid = NativeMethods.GetProcessId(_cachedHandle);
             if (pid != 0 && pid == _cachedPid)
@@ -56,10 +57,16 @@ internal sealed class SunWindowController
     private IntPtr FindMainWindowByEnumeration()
     {
         var pids = new HashSet<uint>();
+        var mainHandles = new HashSet<IntPtr>();
         try
         {
             foreach (var process in Process.GetProcessesByName("AweSun"))
+            {
                 pids.Add((uint)process.Id);
+                var mainHandle = process.MainWindowHandle;
+                if (mainHandle != IntPtr.Zero)
+                    mainHandles.Add(mainHandle);
+            }
         }
         catch (Exception)
         {
@@ -70,11 +77,9 @@ internal sealed class SunWindowController
             return IntPtr.Zero;
 
         IntPtr found = IntPtr.Zero;
+        IntPtr fallback = IntPtr.Zero;
         NativeMethods.EnumTopWindows(hWnd =>
         {
-            if (found != IntPtr.Zero)
-                return;
-
             var pid = NativeMethods.GetProcessId(hWnd);
             if (!pids.Contains(pid) || !NativeMethods.IsVisible(hWnd))
                 return;
@@ -83,10 +88,18 @@ internal sealed class SunWindowController
             if (!IsMainWindowTitle(title))
                 return;
 
-            found = hWnd;
+            if (mainHandles.Contains(hWnd))
+            {
+                if (found == IntPtr.Zero)
+                    found = hWnd;
+            }
+            else if (fallback == IntPtr.Zero)
+            {
+                fallback = hWnd;
+            }
         });
 
-        return found;
+        return found != IntPtr.Zero ? found : fallback;
     }
 
     public WindowInfo GetInfo(IntPtr hWnd) => new(
@@ -111,9 +124,6 @@ internal sealed class SunWindowController
         NativeMethods.SetTopmost(helperHandle, topmost);
 
     public bool IsForeground(IntPtr hWnd) => NativeMethods.IsForeground(hWnd);
-
-    public bool IsForegroundProcess() =>
-        _cachedPid != 0 && NativeMethods.IsProcessForeground(_cachedPid);
 
     public void BringToTop(IntPtr helperHandle) => NativeMethods.BringToTop(helperHandle);
 

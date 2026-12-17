@@ -276,9 +276,6 @@ internal static class NativeMethods
 
     public static bool IsForeground(IntPtr hWnd) => GetForegroundWindow() == hWnd;
 
-    public static bool IsProcessForeground(uint pid) =>
-        pid != 0 && GetProcessId(GetForegroundWindow()) == pid;
-
     public static bool IsWindowAbove(IntPtr candidate, IntPtr reference)
     {
         if (candidate == IntPtr.Zero || reference == IntPtr.Zero)

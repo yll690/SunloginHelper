@@ -150,6 +150,10 @@ public partial class MainWindow : Window
         {
             if (_exiting || _hiddenByUser || !IsVisible)
                 return;
+            // 回调执行时前台可能已切到远程会话窗口，重新确认再置前。
+            var sunHandle = _controller.CachedHandle;
+            if (sunHandle == IntPtr.Zero || !_controller.IsForeground(sunHandle))
+                return;
             var handle = HelperHandle;
             if (handle != IntPtr.Zero && NativeMethods.IsWindowAlive(handle))
                 _controller.BringToTop(handle);
@@ -211,7 +215,7 @@ public partial class MainWindow : Window
         SetStatusDot(_okBrush);
         SetSunStatus(_settings.SnapEnabled ? "向日葵运行中 · 已吸附" : "向日葵运行中 · 未开启吸附");
 
-        var sunForeground = _controller.IsForegroundProcess();
+        var sunForeground = _controller.IsForeground(hWnd);
         var sunForegroundChanged = sunForeground && !_sunWasForeground;
         _sunWasForeground = sunForeground;
 
